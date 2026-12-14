@@ -1,17 +1,28 @@
 #!/bin/bash
 set -e
 
-# Plymouth theme set karein
-plymouth-set-default-theme -R oppo-os
+# 1. Plymouth theme set karein (agar theme folder mojood ho tabhi)
+if [ -d "/usr/share/plymouth/themes/oppo-os" ]; then
+    plymouth-set-default-theme -R oppo-os || true
+fi
 
-# Waydroid repo aur dependencies install karein
+# 2. Zaroori dependencies install karein
 apt-get update
-apt-get install -y curl ca-certificates weston xwayland python3-pip lxc
+apt-get install -y curl ca-certificates gnupg lsb-release weston xwayland lxc iptables dnsmasq-base
 
-curl -s https://waydro.id | bash
+# 3. Official Waydroid Repo aur GPG Key manually add karein (Bina kisi HTML error ke)
+mkdir -p /usr/share/keyrings
+curl -fsSL https://waydro.id -o /usr/share/keyrings/waydroid.gpg
+echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://waydro.id bookworm main" > /etc/apt/sources.list.d/waydroid.list
+
+# 4. Waydroid install karein
+apt-get update
 apt-get install -y waydroid
 
-# 2008 Intel Pentium GPU fix (Software Rendering enable karna)
+# 5. Android GAPPS (Play Store) image download karein
+waydroid init -c https://waydro.id -v https://waydro.id -s GAPPS -f || true
+
+# 6. 2008 Intel Pentium GPU fix (Software Rendering) aur Low RAM settings
 mkdir -p /var/lib/waydroid
 cat <<EOF > /var/lib/waydroid/waydroid_base.prop
 ro.hardware.gralloc=default
@@ -19,6 +30,3 @@ ro.hardware.egl=swiftshader
 persist.waydroid.multi_windows=true
 ro.config.low_ram=true
 EOF
-
-# Android 11 GAPPS (Play Store) image download karna
-waydroid init -s GAPPS -f
