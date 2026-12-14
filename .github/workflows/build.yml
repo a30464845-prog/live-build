@@ -1,6 +1,10 @@
 name: Build OPPO OS ISO
 
 on:
+  push:
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
@@ -34,8 +38,9 @@ jobs:
             --bootappend-live "boot=live components quiet splash"
 
           # Custom files copy karein
-          cp -r ../config/* config/
-          chmod +x config/hooks/live/*.hook.chroot
+          mkdir -p config/includes.chroot config/hooks/live config/package-lists
+          cp -r ../config/* config/ 2>/dev/null || true
+          chmod +x config/hooks/live/*.hook.chroot 2>/dev/null || true
 
           # Minimal desktop packages shamil karein (2GB RAM ke liye)
           echo "weston plymouth plymouth-themes openbox lightdm" > config/package-lists/oppo.list.chroot
@@ -44,7 +49,7 @@ jobs:
         run: |
           cd build
           sudo lb build
- 
+
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
