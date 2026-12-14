@@ -21,6 +21,7 @@ jobs:
             apt-get update
             apt-get install -y live-build debootstrap squashfs-tools xorriso ca-certificates
 
+            rm -rf build
             mkdir -p build && cd build
             lb config \
               --distribution bookworm \
@@ -33,7 +34,7 @@ jobs:
 
             mkdir -p config/includes.chroot config/hooks/live config/package-lists
             cp -r ../config/* config/ 2>/dev/null || true
-            chmod +x config/hooks/live/*.hook.chroot 2>/dev/null || true
+            find config/hooks -type f -exec chmod +x {} + 2>/dev/null || true
 
             echo "weston plymouth plymouth-themes openbox lightdm" > config/package-lists/oppo.list.chroot
 
