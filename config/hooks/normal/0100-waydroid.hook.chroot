@@ -1,27 +1,30 @@
 #!/bin/bash
 set -e
 
-# 1. Plymouth theme set karein (agar theme folder mojood ho)
+# 1. Plymouth theme set karein (agar folder mojood ho)
 if [ -d "/usr/share/plymouth/themes/oppo-os" ]; then
     plymouth-set-default-theme -R oppo-os || true
 fi
 
-# 2. Zaroori dependencies install karein
+# 2. Zaroori packages aur GPG tools install karein
 apt-get update
-apt-get install -y curl ca-certificates weston xwayland lxc iptables dnsmasq-base
+apt-get install -y curl ca-certificates gnupg lsb-release weston xwayland lxc iptables dnsmasq-base
 
-# 3. Official Waydroid Repository add karein (Sahi URL)
-curl -s https://waydro.id | bash
+# 3. Waydroid Repository aur GPG Key manually add karein (Bina kisi curl|bash error ke)
+mkdir -p /usr/share/keyrings
+curl -fsSL https://repo.waydro.id/waydroid.gpg -o /usr/share/keyrings/waydroid.gpg
+echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://repo.waydro.id/ bookworm main" > /etc/apt/sources.list.d/waydroid.list
+
+# 4. Waydroid install karein
 apt-get update
 apt-get install -y waydroid
 
-# 4. Android 11/13 GAPPS (Play Store) image download karna
-# Note: Ye sirf system aur vendor images download karega bina container start kiye
-waydroid init -s GAPPS -f || true
+# 5. Android GAPPS image download karein (Chroot safe mode)
+waydroid init -c https://ota.waydro.id/system -v https://ota.waydro.id/vendor -s GAPPS -f || true
 
-# 5. Intel Pentium GPU fix aur Low RAM settings (init ke BAAD likhein taake overwrite na ho)
+# 6. Intel Pentium GPU (Software Rendering) aur Low RAM settings
 mkdir -p /var/lib/waydroid
-cat <<EOF >> /var/lib/waydroid/waydroid_base.prop
+cat <<EOF > /var/lib/waydroid/waydroid_base.prop
 ro.hardware.gralloc=default
 ro.hardware.egl=swiftshader
 persist.waydroid.multi_windows=true
