@@ -1,0 +1,24 @@
+#!/bin/bash
+set -e
+
+# Plymouth theme set karein
+plymouth-set-default-theme -R oppo-os
+
+# Waydroid repo aur dependencies install karein
+apt-get update
+apt-get install -y curl ca-certificates weston xwayland python3-pip lxc
+
+curl -s https://waydro.id | bash
+apt-get install -y waydroid
+
+# 2008 Intel Pentium GPU fix (Software Rendering enable karna)
+mkdir -p /var/lib/waydroid
+cat <<EOF > /var/lib/waydroid/waydroid_base.prop
+ro.hardware.gralloc=default
+ro.hardware.egl=swiftshader
+persist.waydroid.multi_windows=true
+ro.config.low_ram=true
+EOF
+
+# Android 11 GAPPS (Play Store) image download karna
+waydroid init -s GAPPS -f
