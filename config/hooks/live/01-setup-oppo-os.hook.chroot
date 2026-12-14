@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# 1. Plymouth theme set karein (agar theme folder mojood ho tabhi)
+# 1. Plymouth theme set karein (agar folder mojood ho)
 if [ -d "/usr/share/plymouth/themes/oppo-os" ]; then
     plymouth-set-default-theme -R oppo-os || true
 fi
@@ -10,7 +10,7 @@ fi
 apt-get update
 apt-get install -y curl ca-certificates gnupg lsb-release weston xwayland lxc iptables dnsmasq-base
 
-# 3. Official Waydroid Repo aur GPG Key manually add karein (Bina kisi HTML error ke)
+# 3. Official Waydroid Repo aur GPG Key add karein (repo.waydro.id)
 mkdir -p /usr/share/keyrings
 curl -fsSL https://waydro.id -o /usr/share/keyrings/waydroid.gpg
 echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://waydro.id bookworm main" > /etc/apt/sources.list.d/waydroid.list
@@ -19,7 +19,7 @@ echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://waydro.id bookwor
 apt-get update
 apt-get install -y waydroid
 
-# 5. Android GAPPS (Play Store) image download karein
+# 5. Android GAPPS (Play Store) image download karein (ota.waydro.id)
 waydroid init -c https://waydro.id -v https://waydro.id -s GAPPS -f || true
 
 # 6. 2008 Intel Pentium GPU fix (Software Rendering) aur Low RAM settings
