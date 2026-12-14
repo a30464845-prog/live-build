@@ -44,7 +44,7 @@ jobs:
 
           # Minimal desktop packages shamil karein (2GB RAM ke liye)
           echo "weston plymouth plymouth-themes openbox lightdm" > config/package-lists/oppo.list.chroot
-
+ 
       - name: Build ISO
         run: |
           cd build
