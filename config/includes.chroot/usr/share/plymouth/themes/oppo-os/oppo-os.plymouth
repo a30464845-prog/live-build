@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=OPPO OS
+Description=OPPO OS Boot Logo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/oppo-os
+ScriptFile=/usr/share/plymouth/themes/oppo-os/oppo-os.script
