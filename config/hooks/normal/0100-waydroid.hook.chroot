@@ -1,0 +1,29 @@
+#!/bin/bash
+set -e
+
+# 1. Plymouth theme set karein (agar theme folder mojood ho)
+if [ -d "/usr/share/plymouth/themes/oppo-os" ]; then
+    plymouth-set-default-theme -R oppo-os || true
+fi
+
+# 2. Zaroori dependencies install karein
+apt-get update
+apt-get install -y curl ca-certificates weston xwayland lxc iptables dnsmasq-base
+
+# 3. Official Waydroid Repository add karein (Sahi URL)
+curl -s https://waydro.id | bash
+apt-get update
+apt-get install -y waydroid
+
+# 4. Android 11/13 GAPPS (Play Store) image download karna
+# Note: Ye sirf system aur vendor images download karega bina container start kiye
+waydroid init -s GAPPS -f || true
+
+# 5. Intel Pentium GPU fix aur Low RAM settings (init ke BAAD likhein taake overwrite na ho)
+mkdir -p /var/lib/waydroid
+cat <<EOF >> /var/lib/waydroid/waydroid_base.prop
+ro.hardware.gralloc=default
+ro.hardware.egl=swiftshader
+persist.waydroid.multi_windows=true
+ro.config.low_ram=true
+EOF
